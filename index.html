@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>آزمایشگاه حافظه و تمرکز | پروتکل علمی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#05070f;
+    --bg-mid:#0a1120;
+    --bg-soft:#0f1a30;
+    --glass:rgba(255,255,255,0.055);
+    --glass-strong:rgba(255,255,255,0.09);
+    --glass-border:rgba(255,255,255,0.13);
+    --accent-cyan:#3ee8d8;
+    --accent-cyan-dim:#1f7d78;
+    --accent-violet:#9a86ff;
+    --accent-amber:#ffc562;
+    --accent-rose:#ff6f83;
+    --accent-green:#5be49b;
+    --text-1:#eaf1fb;
+    --text-2:#9fb0c9;
+    --text-3:#5f7290;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --radius-sm:9px;
+    --shadow-glow:0 0 40px rgba(62,232,216,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Vazirmatn',sans-serif;
+    background:
+      radial-gradient(ellipse 900px 600px at 15% -5%, rgba(154,134,255,0.16), transparent 60%),
+      radial-gradient(ellipse 1000px 700px at 100% 10%, rgba(62,232,216,0.10), transparent 55%),
+      linear-gradient(180deg, var(--bg-deep), var(--bg-mid) 40%, var(--bg-deep));
+    color:var(--text-1);
+    min-height:100%;
+    position:relative;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono, .ltr-num{
+    font-family:'JetBrains Mono','Vazirmatn',monospace;
+    direction:ltr;
+    unicode-bidi:isolate;
+    display:inline-block;
+  }
+  button, input, textarea{ font-family:inherit; }
+  ::selection{ background:rgba(62,232,216,0.3); }
+
+  #synapse{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:0; opacity:0.55; pointer-events:none;
+  }
+
+  /* =================== LOGIN OVERLAY =================== */
+  .login-overlay{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    background:radial-gradient(ellipse 900px 700px at 50% 20%, rgba(62,232,216,0.08), transparent 60%), rgba(5,7,15,0.55);
+    backdrop-filter:blur(6px);
+  }
+  .login-card{
+    width:100%; max-width:440px;
+    padding:40px 34px 34px;
+    text-align:center;
+    animation:cardIn .5s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes cardIn{ from{opacity:0; transform:translateY(18px) scale(0.98);} to{opacity:1; transform:none;} }
+  .login-mark{
+    width:64px;height:64px;border-radius:20px; margin:0 auto 18px;
+    background:linear-gradient(145deg, rgba(62,232,216,0.22), rgba(154,134,255,0.18));
+    border:1px solid var(--glass-border);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow-glow);
+  }
+  .login-mark svg{width:32px;height:32px;}
+  .login-card h2{font-size:21px; font-weight:800; margin-bottom:6px;}
+  .login-card p.sub{font-size:13px; color:var(--text-2); margin-bottom:26px; line-height:1.9;}
+  .field-group{ text-align:right; margin-bottom:14px; }
+  .field-group label{ font-size:12.5px; color:var(--text-2); font-weight:600; display:block; margin-bottom:7px; }
+  .field-input{
+    width:100%; padding:13px 16px; border-radius:13px;
+    background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);
+    color:var(--text-1); font-size:14.5px; font-weight:500; transition:border-color .2s, box-shadow .2s;
+  }
+  .field-input:focus{ outline:none; border-color:var(--accent-cyan); box-shadow:0 0 0 3px rgba(62,232,216,0.15); }
+  .login-submit{ width:100%; margin-top:10px; padding:14px; font-size:15px; }
+  .login-note{ font-size:11px; color:var(--text-3); margin-top:16px; line-height:1.9; }
+  .login-error{ font-size:12.5px; color:var(--accent-rose); margin-top:10px; min-height:16px; font-weight:600; }
+
+  /* =================== LAYOUT SHELL =================== */
+  .shell{
+    position:relative; z-index:1;
+    max-width:1360px;
+    margin:0 auto;
+    padding:28px 24px 70px;
+  }
+
+  header.top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; margin-bottom:26px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:14px;}
+  .brand-mark{
+    width:52px;height:52px;border-radius:16px;
+    background:linear-gradient(145deg, rgba(62,232,216,0.22), rgba(154,134,255,0.18));
+    border:1px solid var(--glass-border);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow-glow);
+    flex-shrink:0;
+  }
+  .brand-mark svg{width:28px;height:28px;}
+  .brand h1{font-size:22px;font-weight:800;letter-spacing:0.2px;}
+  .brand p{font-size:12.5px;color:var(--text-2);margin-top:2px;font-weight:400;}
+  .brand p .mono{color:var(--accent-cyan);font-weight:600;}
+
+  .header-right{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .user-chip{
+    display:flex; align-items:center; gap:10px;
+    background:var(--glass); border:1px solid var(--glass-border);
+    padding:7px 8px 7px 16px; border-radius:100px; backdrop-filter:blur(18px);
+  }
+  .user-avatar{
+    width:34px;height:34px;border-radius:50%; flex-shrink:0;
+    background:linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px; font-weight:800; color:#04120f;
+  }
+  .user-chip .u-name{font-size:13.5px; font-weight:700; color:var(--text-1);}
+  .user-chip .u-sub{font-size:10.5px; color:var(--text-3); font-weight:500;}
+  .icon-btn{
+    width:34px;height:34px; border-radius:50%; display:flex;align-items:center;justify-content:center;
+    background:transparent; border:1px solid transparent; cursor:pointer; color:var(--text-2);
+    transition:all .2s ease;
+  }
+  .icon-btn:hover{ background:rgba(255,255,255,0.08); color:var(--text-1); border-color:var(--glass-border); }
+  .icon-btn svg{width:16px;height:16px;}
+
+  .btn-report{
+    display:flex; align-items:center; gap:8px;
+    background:var(--glass); border:1px solid var(--glass-border);
+    padding:10px 16px; border-radius:100px; backdrop-filter:blur(18px);
+    font-size:13px; font-weight:700; color:var(--text-1); cursor:pointer; transition:all .2s ease;
+  }
+  .btn-report:hover{ border-color:rgba(154,134,255,0.5); }
+  .btn-report svg{width:16px;height:16px; color:var(--accent-violet);}
+
+  .glass{
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-lg);
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    box-shadow:0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .dashboard{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .stat-card{
+    padding:18px 18px 16px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .25s ease, border-color .25s ease;
+  }
+  .stat-card:hover{transform:translateY(-3px); border-color:rgba(62,232,216,0.35);}
+  .stat-card .label{font-size:12px;color:var(--text-2);font-weight:500;display:flex;align-items:center;gap:6px;}
+  .stat-card .value{font-size:26px;font-weight:800;margin-top:8px;letter-spacing:0.5px;}
+  .stat-card .sub{font-size:11.5px;color:var(--text-3);margin-top:4px;}
+  .stat-card.accent-cyan .value{color:var(--accent-cyan);}
+  .stat-card.accent-violet .value{color:var(--accent-violet);}
+  .stat-card.accent-amber .value{color:var(--accent-amber);}
+  .stat-card.accent-green .value{color:var(--accent-green);}
+  .stat-card .icon-badge{
+    position:absolute; left:14px; top:14px; width:34px;height:34px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);
+  }
+  .stat-card .icon-badge svg{width:17px;height:17px;}
+
+  .level-card{grid-column:span 1; display:flex; align-items:center; gap:14px;}
+  .ring-wrap{position:relative; width:58px;height:58px;flex-shrink:0;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:6;}
+  .ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s ease;}
+  .ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--accent-cyan);}
+
+  .tab-groups{ margin-bottom:20px; }
+  .tab-group-label{
+    font-size:11.5px; color:var(--text-3); font-weight:700; letter-spacing:0.3px;
+    margin:0 2px 8px; display:flex; align-items:center; gap:8px;
+  }
+  .tab-group-label::after{ content:''; flex:1; height:1px; background:rgba(255,255,255,0.08); }
+  .tabs{
+    display:flex; gap:10px; margin-bottom:16px;
+    overflow-x:auto; padding-bottom:4px; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab-btn{
+    display:flex; align-items:center; gap:9px; flex-shrink:0;
+    padding:12px 18px; border-radius:14px;
+    background:var(--glass); border:1px solid var(--glass-border);
+    color:var(--text-2); font-family:inherit; font-size:14px; font-weight:600;
+    cursor:pointer; transition:all .25s ease; backdrop-filter:blur(18px);
+    white-space:nowrap;
+  }
+  .tab-btn svg{width:18px;height:18px; opacity:0.75; flex-shrink:0;}
+  .tab-btn:hover{color:var(--text-1); border-color:rgba(255,255,255,0.25);}
+  .tab-btn.active{
+    background:linear-gradient(135deg, rgba(62,232,216,0.16), rgba(154,134,255,0.12));
+    border-color:rgba(62,232,216,0.5);
+    color:var(--text-1);
+    box-shadow:0 0 24px rgba(62,232,216,0.12);
+  }
+  .tab-btn.active svg{opacity:1;}
+  .tab-btn.focus-tab.active{ border-color:rgba(255,197,98,0.55); box-shadow:0 0 24px rgba(255,197,98,0.12); }
+
+  .main-grid{
+    display:grid;
+    grid-template-columns:1fr 340px;
+    gap:20px;
+    align-items:start;
+  }
+  .game-panel{
+    padding:30px;
+    min-height:480px;
+    display:flex; flex-direction:column;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+  .panel-head h2{font-size:20px;font-weight:800;}
+  .panel-head .desc{font-size:13px;color:var(--text-2);margin-top:6px;max-width:520px;line-height:1.9;}
+  .badge-sci{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px; color:var(--accent-violet);
+    background:rgba(154,134,255,0.1); border:1px solid rgba(154,134,255,0.3);
+    padding:5px 11px; border-radius:100px; font-weight:600; white-space:nowrap;
+  }
+  .badge-sci.focus{ color:var(--accent-amber); background:rgba(255,197,98,0.1); border-color:rgba(255,197,98,0.3); }
+
+  .game-stage{
+    flex:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:22px;
+    min-height:280px;
+  }
+
+  .btn{
+    font-family:inherit; cursor:pointer; border:none; outline:none;
+    padding:13px 26px; border-radius:13px; font-size:14.5px; font-weight:700;
+    transition:all .2s ease; letter-spacing:0.2px;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--accent-cyan), #2bb8ac);
+    color:#03110f; box-shadow:0 6px 20px rgba(62,232,216,0.25);
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(62,232,216,0.35);}
+  .btn-primary:disabled{opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none;}
+  .btn-ghost{
+    background:var(--glass); border:1px solid var(--glass-border); color:var(--text-1);
+  }
+  .btn-ghost:hover{border-color:rgba(255,255,255,0.3);}
+
+  .status-line{
+    display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--text-2);
+    min-height:20px; font-weight:500; text-align:center; justify-content:center; flex-wrap:wrap;
+  }
+  .status-line.ok{color:var(--accent-green);}
+  .status-line.bad{color:var(--accent-rose);}
+  .status-line.wait{color:var(--accent-amber);}
+
+  .seq-grid{
+    display:grid; grid-template-columns:repeat(3, 84px); grid-template-rows:repeat(3,84px);
+    gap:14px;
+  }
+  .seq-tile{
+    border-radius:16px; background:rgba(255,255,255,0.04);
+    border:1px solid var(--glass-border); cursor:pointer;
+    transition:background .15s ease, transform .1s ease, box-shadow .2s ease;
+  }
+  .seq-tile:active{transform:scale(0.94);}
+  .seq-tile.lit{
+    background:linear-gradient(145deg, var(--accent-cyan), #1a9c92);
+    box-shadow:0 0 30px rgba(62,232,216,0.65);
+  }
+  .seq-tile.user-ok{background:linear-gradient(145deg, var(--accent-green), #2d8f63); box-shadow:0 0 26px rgba(91,228,155,0.5);}
+  .seq-tile.user-bad{background:linear-gradient(145deg, var(--accent-rose), #a83b4c); box-shadow:0 0 26px rgba(255,111,131,0.5);}
+  .seq-tile.disabled{pointer-events:none;}
+
+  .digit-display{
+    font-size:52px; font-weight:800; letter-spacing:14px; color:var(--accent-cyan);
+    min-height:80px; display:flex; align-items:center; justify-content:center;
+  }
+  .digit-input-wrap{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center;}
+  .digit-input{
+    font-family:'JetBrains Mono', monospace; direction:ltr; text-align:center;
+    font-size:24px; font-weight:700; letter-spacing:6px;
+    background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);
+    border-radius:12px; padding:12px 18px; color:var(--text-1); width:260px; max-width:100%;
+  }
+  .digit-input:focus{outline:none; border-color:var(--accent-cyan); box-shadow:0 0 0 3px rgba(62,232,216,0.15);}
+
+  .match-grid{
+    display:grid; grid-template-columns:repeat(4, 76px); gap:11px;
+  }
+  .match-card{
+    width:76px; height:76px; border-radius:14px; cursor:pointer; position:relative;
+    transform-style:preserve-3d; transition:transform .45s cubic-bezier(.2,.8,.3,1);
+  }
+  .match-card.flipped{transform:rotateY(180deg);}
+  .match-card.matched{transform:rotateY(180deg); opacity:0.55;}
+  .match-face{
+    position:absolute; inset:0; border-radius:14px; backface-visibility:hidden;
+    display:flex; align-items:center; justify-content:center; font-size:28px;
+  }
+  .match-front{background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);}
+  .match-front::after{content:'?'; color:var(--text-3); font-weight:800; font-size:22px;}
+  .match-back{
+    background:linear-gradient(145deg, rgba(154,134,255,0.22), rgba(62,232,216,0.16));
+    border:1px solid rgba(154,134,255,0.4); transform:rotateY(180deg);
+  }
+
+  .word-cloud{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:520px;}
+  .word-chip{
+    padding:10px 18px; border-radius:100px; font-size:15px; font-weight:600;
+    background:rgba(154,134,255,0.1); border:1px solid rgba(154,134,255,0.35); color:var(--text-1);
+  }
+  .word-textarea{
+    width:100%; max-width:480px; min-height:100px; resize:vertical;
+    background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);
+    border-radius:14px; padding:14px 16px; color:var(--text-1); font-family:inherit; font-size:14.5px; line-height:2;
+  }
+  .word-textarea:focus{outline:none; border-color:var(--accent-cyan);}
+
+  .timer-bar-wrap{width:100%; max-width:480px; height:6px; border-radius:100px; background:rgba(255,255,255,0.07); overflow:hidden;}
+  .timer-bar{height:100%; background:linear-gradient(90deg, var(--accent-cyan), var(--accent-violet)); width:100%; transition:width 1s linear;}
+
+  .stroop-word{ font-size:50px; font-weight:800; min-height:70px; display:flex; align-items:center; justify-content:center; }
+  .stroop-choices{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; max-width:460px; }
+  .stroop-btn{
+    padding:12px 20px; border-radius:13px; font-size:14px; font-weight:700; cursor:pointer;
+    border:1px solid rgba(255,255,255,0.18); color:#04120f; transition:transform .15s ease;
+  }
+  .stroop-btn:active{ transform:scale(0.93); }
+  .stroop-meta{ display:flex; gap:22px; font-size:12.5px; color:var(--text-2); flex-wrap:wrap; justify-content:center; }
+  .stroop-meta b{ color:var(--text-1); }
+
+  .gng-stage-circle{
+    width:190px; height:190px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:800; color:#04120f; cursor:pointer; user-select:none;
+    border:2px dashed var(--glass-border); background:rgba(255,255,255,0.03); color:var(--text-3);
+    transition:background .12s ease, border-color .12s ease, transform .12s ease, color .12s ease;
+  }
+  .gng-stage-circle.go{ background:radial-gradient(circle at 35% 30%, #7dffc0, var(--accent-green)); border-color:transparent; box-shadow:0 0 44px rgba(91,228,155,0.55); color:#04180f; }
+  .gng-stage-circle.nogo{ background:radial-gradient(circle at 35% 30%, #ff9aa8, var(--accent-rose)); border-color:transparent; box-shadow:0 0 44px rgba(255,111,131,0.55); color:#210407; }
+  .gng-stage-circle:active{ transform:scale(0.95); }
+  .gng-meta{ display:flex; gap:18px; font-size:12.5px; color:var(--text-2); flex-wrap:wrap; justify-content:center; }
+  .gng-meta b{ color:var(--text-1); }
+
+  .sidebar{display:flex; flex-direction:column; gap:16px;}
+  .side-card{padding:20px;}
+  .side-card h3{font-size:14px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .side-card h3 svg{width:16px;height:16px; color:var(--accent-cyan);}
+  .sci-note{font-size:12.7px; line-height:2; color:var(--text-2);}
+  .sci-note b{color:var(--text-1);}
+
+  .history-list{display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; padding-left:4px;}
+  .history-list::-webkit-scrollbar{width:5px;}
+  .history-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15); border-radius:10px;}
+  .hist-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.06); font-size:12.5px;
+  }
+  .hist-row .mode{color:var(--text-2); font-weight:600;}
+  .hist-row .res.ok{color:var(--accent-green); font-weight:700;}
+  .hist-row .res.bad{color:var(--accent-rose); font-weight:700;}
+  .hist-empty{font-size:12.5px; color:var(--text-3); text-align:center; padding:18px 0;}
+
+  .accuracy-bars{display:flex; flex-direction:column; gap:12px;}
+  .acc-row .top{display:flex; justify-content:space-between; font-size:12px; color:var(--text-2); margin-bottom:6px;}
+  .acc-track{height:7px; border-radius:100px; background:rgba(255,255,255,0.06); overflow:hidden;}
+  .acc-fill{height:100%; border-radius:100px; transition:width .5s ease;}
+
+  footer.foot{
+    text-align:center; margin-top:36px; font-size:11.5px; color:var(--text-3); line-height:1.9;
+  }
+
+  .modal-overlay{
+    position:fixed; inset:0; z-index:60; display:none;
+    align-items:center; justify-content:center; padding:20px;
+    background:rgba(5,7,15,0.65); backdrop-filter:blur(6px);
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-card{
+    width:100%; max-width:920px; max-height:85vh; overflow-y:auto;
+    padding:26px 26px 22px;
+  }
+  .modal-card::-webkit-scrollbar{ width:6px; }
+  .modal-card::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.15); border-radius:10px; }
+  .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .modal-head h2{ font-size:19px; font-weight:800; }
+  .modal-sub{ font-size:12.5px; color:var(--text-2); margin-bottom:20px; }
+
+  .report-table{ display:flex; flex-direction:column; gap:8px; }
+  .report-row{
+    display:grid; grid-template-columns:1.6fr 0.8fr 0.8fr 0.9fr 0.8fr 1fr;
+    gap:10px; align-items:center; padding:13px 16px; border-radius:13px;
+    background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.07); font-size:12.8px;
+  }
+  .report-row.head-row{
+    background:transparent; border:none; color:var(--text-3); font-weight:700; font-size:11.5px; padding:0 16px;
+  }
+  .report-row .rp-name{ font-weight:700; color:var(--text-1); display:flex; align-items:center; gap:10px; }
+  .rp-avatar{
+    width:28px;height:28px;border-radius:50%; flex-shrink:0;
+    background:linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+    display:flex;align-items:center;justify-content:center; font-size:11px; font-weight:800; color:#04120f;
+  }
+  .rp-score{ color:var(--accent-cyan); font-weight:700; }
+  .rp-level{ color:var(--accent-violet); font-weight:700; }
+  .rp-acc{ color:var(--accent-green); font-weight:700; }
+  .report-empty{ text-align:center; padding:40px 0; color:var(--text-3); font-size:13px; }
+  .rp-active-tag{ font-size:10px; background:rgba(62,232,216,0.15); color:var(--accent-cyan); border:1px solid rgba(62,232,216,0.4); padding:2px 8px; border-radius:100px; margin-right:6px; }
+
+  @media (max-width:980px){
+    .dashboard{grid-template-columns:repeat(2,1fr);}
+    .main-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    .shell{ padding:18px 14px 50px; }
+    .brand h1{ font-size:18px; }
+    .brand-mark{ width:44px; height:44px; }
+    .game-panel{ padding:20px; }
+    .report-row{ grid-template-columns:1fr; gap:4px; text-align:right; }
+    .report-row.head-row{ display:none; }
+    .report-row > div::before{ content: attr(data-label); display:inline-block; min-width:90px; color:var(--text-3); font-weight:600; }
+  }
+  @media (max-width:520px){
+    .dashboard{grid-template-columns:1fr 1fr;}
+    .seq-grid{grid-template-columns:repeat(3, 68px); grid-template-rows:repeat(3,68px); gap:10px;}
+    .match-grid{grid-template-columns:repeat(4, 58px); gap:8px;}
+    .match-card{width:58px;height:58px;}
+    .match-face{font-size:22px;}
+    .digit-display{font-size:34px; letter-spacing:6px;}
+    .stroop-word{ font-size:38px; }
+    .gng-stage-circle{ width:150px;height:150px; font-size:16px; }
+    .login-card{ padding:30px 22px 26px; }
+  }
+</style>
+</head>
+<body>
+
+<svg id="synapse"></svg>
+
+<!-- ===================== LOGIN OVERLAY ===================== -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="glass login-card">
+    <div class="login-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#3ee8d8" stroke-width="1.6"><path d="M9 2a4 4 0 0 0-4 4v.5A2.5 2.5 0 0 0 3 9v1a2.5 2.5 0 0 0 1 2v1a3 3 0 0 0 2 2.8V17a3 3 0 0 0 3 3h1v-3.2A5 5 0 0 1 6 12V9a3 3 0 0 1 3-3V2Z"/><path d="M15 2a4 4 0 0 1 4 4v.5A2.5 2.5 0 0 1 21 9v1a2.5 2.5 0 0 1-1 2v1a3 3 0 0 1-2 2.8V17a3 3 0 0 1-3 3h-1v-3.2A5 5 0 0 0 18 12V9a3 3 0 0 0-3-3V2Z"/></svg>
+    </div>
+    <h2>ورود به آزمایشگاه حافظه و تمرکز</h2>
+    <p class="sub">پیش از آغاز تمرین، لطفاً مشخصات خود را وارد کنید تا عملکرد شما در طول جلسات به‌طور اختصاصی ثبت و پیگیری شود.</p>
+    <div class="field-group">
+      <label for="firstNameInput">نام</label>
+      <input class="field-input" id="firstNameInput" type="text" placeholder="مثال: علی" autocomplete="off">
+    </div>
+    <div class="field-group">
+      <label for="lastNameInput">نام خانوادگی</label>
+      <input class="field-input" id="lastNameInput" type="text" placeholder="مثال: محمدی" autocomplete="off">
+    </div>
+    <button class="btn btn-primary login-submit" id="loginSubmitBtn">ورود و شروع تمرین</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-note">اگر پیش‌تر با همین نام وارد شده‌اید، سوابق و امتیازهای شما به‌طور خودکار بازیابی می‌شود.</div>
+  </div>
+</div>
+
+<!-- ===================== USERS REPORT MODAL ===================== -->
+<div class="modal-overlay" id="reportModal">
+  <div class="glass modal-card">
+    <div class="modal-head">
+      <h2>گزارش عملکرد کاربران</h2>
+      <button class="icon-btn" id="closeReportBtn" title="بستن">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-sub">فهرست تمام افرادی که در این جلسهٔ مرورگر وارد سیستم شده‌اند، به‌همراه سطح، امتیاز کل و دقت هر یک.</div>
+    <div class="report-table" id="reportTable"></div>
+  </div>
+</div>
+
+<div class="shell" id="mainShell" style="display:none;">
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3ee8d8" stroke-width="1.6"><path d="M9 2a4 4 0 0 0-4 4v.5A2.5 2.5 0 0 0 3 9v1a2.5 2.5 0 0 0 1 2v1a3 3 0 0 0 2 2.8V17a3 3 0 0 0 3 3h1v-3.2A5 5 0 0 1 6 12V9a3 3 0 0 1 3-3V2Z"/><path d="M15 2a4 4 0 0 1 4 4v.5A2.5 2.5 0 0 1 21 9v1a2.5 2.5 0 0 1-1 2v1a3 3 0 0 1-2 2.8V17a3 3 0 0 1-3 3h-1v-3.2A5 5 0 0 0 18 12V9a3 3 0 0 0-3-3V2Z"/></svg>
+      </div>
+      <div>
+        <h1>آزمایشگاه حافظه و تمرکز</h1>
+        <p>پروتکل تمرین علمی شناختی &nbsp;·&nbsp; نسخه <span class="mono">3.0</span></p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-report" id="openReportBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16M8 15l3-4 3 3 4-6"/></svg>
+        گزارش کاربران
+      </button>
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">-</div>
+        <div>
+          <div class="u-name" id="userNameLabel">-</div>
+          <div class="u-sub">کاربر فعال</div>
+        </div>
+        <button class="icon-btn" id="switchUserBtn" title="تغییر کاربر">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section class="dashboard" id="dashboard">
+    <div class="glass stat-card level-card accent-cyan">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 58 58" width="58" height="58">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3ee8d8"/>
+              <stop offset="100%" stop-color="#9a86ff"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="29" cy="29" r="24"></circle>
+          <circle class="ring-fg" id="levelRing" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
+        </svg>
+        <div class="ring-num" id="levelNum">1</div>
+      </div>
+      <div>
+        <div class="label">سطح شناختی</div>
+        <div class="sub" id="levelSub">۰ / ۱۰۰ امتیاز تجربه</div>
+      </div>
+    </div>
+
+    <div class="glass stat-card accent-violet">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#9a86ff" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
+      <div class="label">امتیاز کل</div>
+      <div class="value mono" id="totalScore">0</div>
+      <div class="sub">امتیاز انباشته تمام تمرین‌ها</div>
+    </div>
+
+    <div class="glass stat-card accent-amber">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc562" stroke-width="1.8"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+      <div class="label">زنجیره صحیح</div>
+      <div class="value mono" id="streak">0</div>
+      <div class="sub" id="streakBest">بهترین زنجیره: ۰</div>
+    </div>
+
+    <div class="glass stat-card accent-green">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#5be49b" stroke-width="1.8"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div>
+      <div class="label">دقت کلی</div>
+      <div class="value mono" id="accuracyVal">—</div>
+      <div class="sub" id="accuracySub">هنوز تلاشی ثبت نشده</div>
+    </div>
+
+    <div class="glass stat-card accent-cyan">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#3ee8d8" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+      <div class="label">تعداد دورها</div>
+      <div class="value mono" id="roundsPlayed">0</div>
+      <div class="sub">مجموع دورهای انجام‌شده</div>
+    </div>
+  </section>
+
+  <!-- ===================== TABS ===================== -->
+  <div class="tab-groups">
+    <div class="tab-group-label">بازی‌های حافظه</div>
+    <nav class="tabs" id="tabsMemory">
+      <button class="tab-btn active" data-mode="sequence">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        توالی فضایی
+      </button>
+      <button class="tab-btn" data-mode="digit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        دامنه عددی
+      </button>
+      <button class="tab-btn" data-mode="match">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M11 7h2M7 11v2"/></svg>
+        جفت‌یابی دیداری
+      </button>
+      <button class="tab-btn" data-mode="word">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5a2.5 2.5 0 0 0 0 5H20"/></svg>
+        یادآوری کلمات
+      </button>
+    </nav>
+    <div class="tab-group-label">بازی‌های تمرکز و توجه</div>
+    <nav class="tabs" id="tabsFocus">
+      <button class="tab-btn focus-tab" data-mode="stroop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        آزمون استروپ
+      </button>
+      <button class="tab-btn focus-tab" data-mode="gonogo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        توجه پیوسته Go/No-Go
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================== MAIN GRID ===================== -->
+  <div class="main-grid">
+
+    <!-- GAME PANEL -->
+    <section class="glass game-panel">
+
+      <!-- SEQUENCE -->
+      <div class="game-mode-view" id="view-sequence">
+        <div class="panel-head">
+          <div>
+            <h2>توالی فضایی</h2>
+            <div class="desc">الگویی از خانه‌های روشن را با دقت مشاهده کنید، سپس همان توالی را به همان ترتیب لمس کنید. طول توالی با هر پاسخ درست یک واحد افزایش می‌یابد.</div>
+          </div>
+          <div class="badge-sci">مبتنی بر آزمون Corsi Block-Tapping</div>
+        </div>
+        <div class="game-stage">
+          <div class="seq-grid" id="seqGrid"></div>
+          <div class="status-line" id="seqStatus">برای شروع دور روی دکمه زیر بزنید</div>
+          <button class="btn btn-primary" id="seqStartBtn">شروع دور</button>
+        </div>
+      </div>
+
+      <!-- DIGIT -->
+      <div class="game-mode-view" id="view-digit" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h2>دامنه عددی رو به جلو</h2>
+            <div class="desc">رشته‌ای از ارقام به‌ترتیب نمایش داده می‌شود. پس از پایان نمایش، همان ارقام را به همان ترتیب در کادر وارد کنید.</div>
+          </div>
+          <div class="badge-sci">مبتنی بر Digit Span مقیاس WAIS</div>
+        </div>
+        <div class="game-stage">
+          <div class="digit-display mono" id="digitDisplay">آماده</div>
+          <div class="digit-input-wrap" id="digitInputWrap" style="display:none;">
+            <input class="digit-input" id="digitInput" inputmode="numeric" placeholder="ارقام را وارد کنید" autocomplete="off">
+            <button class="btn btn-primary" id="digitSubmitBtn">ثبت پاسخ</button>
+          </div>
+          <div class="status-line" id="digitStatus">طول شروع: ۴ رقم</div>
+          <button class="btn btn-primary" id="digitStartBtn">شروع دور</button>
+        </div>
+      </div>
+
+      <!-- MATCH -->
+      <div class="game-mode-view" id="view-match" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h2>جفت‌یابی دیداری</h2>
+            <div class="desc">کارت‌ها را برگردانید و جفت نمادهای یکسان را در کمترین تعداد حرکت و زمان پیدا کنید.</div>
+          </div>
+          <div class="badge-sci">حافظه اپیزودیک دیداری</div>
+        </div>
+        <div class="game-stage">
+          <div class="match-grid" id="matchGrid"></div>
+          <div class="status-line" id="matchStatus">حرکت: <span class="mono">۰</span> &nbsp;·&nbsp; زمان: <span class="mono" id="matchTimer">۰۰:۰۰</span></div>
+          <button class="btn btn-primary" id="matchStartBtn">شروع دور جدید</button>
+        </div>
+      </div>
+
+      <!-- WORD -->
+      <div class="game-mode-view" id="view-word" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h2>یادآوری آزاد کلمات</h2>
+            <div class="desc">فهرستی از کلمات برای مدت کوتاهی نمایش داده می‌شود. پس از پنهان‌شدن، هرچه از کلمات را به‌خاطر می‌آورید در کادر زیر بنویسید (با فاصله یا خط جدید).</div>
+          </div>
+          <div class="badge-sci">Word List Learning – الگوی CVLT</div>
+        </div>
+        <div class="game-stage">
+          <div class="word-cloud" id="wordCloud"></div>
+          <div class="timer-bar-wrap" id="wordTimerWrap" style="display:none;"><div class="timer-bar" id="wordTimerBar"></div></div>
+          <textarea class="word-textarea" id="wordInput" style="display:none;" placeholder="کلماتی که به‌یاد می‌آورید را اینجا بنویسید..."></textarea>
+          <button class="btn btn-primary" id="wordSubmitBtn" style="display:none;">ثبت پاسخ‌ها</button>
+          <div class="status-line" id="wordStatus">برای مشاهده فهرست کلمات، دور را آغاز کنید</div>
+          <button class="btn btn-primary" id="wordStartBtn">شروع دور</button>
+        </div>
+      </div>
+
+      <!-- STROOP -->
+      <div class="game-mode-view" id="view-stroop" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h2>آزمون استروپ</h2>
+            <div class="desc">نام یک رنگ روی صفحه ظاهر می‌شود، اما ممکن است با رنگ دیگری نوشته شده باشد. باید هرچه سریع‌تر روی دکمه‌ای بزنید که با <b>رنگ جوهر</b> کلمه مطابقت دارد، نه با معنی آن.</div>
+          </div>
+          <div class="badge-sci focus">تداخل شناختی و توجه انتخابی (Stroop Effect)</div>
+        </div>
+        <div class="game-stage">
+          <div class="stroop-word mono" id="stroopWord">آماده</div>
+          <div class="stroop-choices" id="stroopChoices"></div>
+          <div class="stroop-meta">
+            <span>دور: <b class="mono" id="stroopTrialNum">۰/۰</b></span>
+            <span>درست: <b class="mono" id="stroopCorrectNum">۰</b></span>
+            <span>میانگین زمان پاسخ: <b class="mono" id="stroopAvgRt">—</b></span>
+          </div>
+          <div class="status-line" id="stroopStatus">برای شروع دور روی دکمه زیر بزنید</div>
+          <button class="btn btn-primary" id="stroopStartBtn">شروع دور (۱۵ کوشش)</button>
+        </div>
+      </div>
+
+      <!-- GO/NO-GO -->
+      <div class="game-mode-view" id="view-gonogo" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h2>توجه پیوسته Go / No-Go</h2>
+            <div class="desc">هرگاه دایرهٔ <b>سبز</b> ظاهر شد، در سریع‌ترین زمان ممکن روی آن بزنید. هرگاه دایرهٔ <b>قرمز</b> ظاهر شد، از زدن خودداری کنید. این تمرین بازداری پاسخ و توجه مستمر را می‌سنجد.</div>
+          </div>
+          <div class="badge-sci focus">توجه پیوسته و بازداری پاسخ (CPT Paradigm)</div>
+        </div>
+        <div class="game-stage">
+          <div class="gng-stage-circle" id="gngCircle">آماده</div>
+          <div class="gng-meta">
+            <span>کوشش: <b class="mono" id="gngTrialNum">۰/۰</b></span>
+            <span>پاسخ درست: <b class="mono" id="gngHits">۰</b></span>
+            <span>خطا: <b class="mono" id="gngFalse">۰</b></span>
+            <span>میانگین زمان پاسخ: <b class="mono" id="gngAvgRt">—</b></span>
+          </div>
+          <div class="status-line" id="gngStatus">برای شروع دور روی دکمه زیر بزنید</div>
+          <button class="btn btn-primary" id="gngStartBtn">شروع دور (۲۰ کوشش)</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="glass side-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 2"/></svg> یادداشت علمی</h3>
+        <div class="sci-note" id="sciNote">
+          <b>حافظه کاری فضایی</b> یکی از زیرسیستم‌های مدل حافظه کاری بدلی (Baddeley) است که در تکالیف ناوبری و حل مسئله بصری نقش کلیدی دارد. تمرین منظم توالی‌های فزاینده، ظرفیت این زیرسیستم را به‌تدریج افزایش می‌دهد.
+        </div>
+      </div>
+
+      <div class="glass side-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg> دقت به تفکیک تمرین</h3>
+        <div class="accuracy-bars" id="accuracyBars"></div>
+      </div>
+
+      <div class="glass side-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16M8 15l3-4 3 3 4-6"/></svg> تاریخچه دورها</h3>
+        <div class="history-list" id="historyList">
+          <div class="hist-empty">هنوز دوری ثبت نشده است</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <footer class="foot">
+    آزمایشگاه حافظه و تمرکز — طراحی‌شده بر پایه پروتکل‌های استاندارد روان‌شناسی شناختی برای تمرین حافظه کاری، حافظه کلامی، حافظه دیداری-فضایی و توجه انتخابی/پیوسته.<br>
+    داده‌های این جلسه فقط در حافظهٔ مرورگر شما (در همین بازدید) نگه‌داری می‌شود و با بستن یا تازه‌سازی کامل صفحه بازنشانی می‌گردد.
+  </footer>
+
+</div>
+
+<script>
+/* =========================================================================
+   آزمایشگاه حافظه و تمرکز — منطق اصلی برنامه
+   ========================================================================= */
+
+const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function toFa(n){ return String(n).replace(/[0-9]/g, d => faDigits[+d]); }
+
+const MODE_LABELS = {
+  sequence:'توالی فضایی', digit:'دامنه عددی', match:'جفت‌یابی دیداری', word:'یادآوری کلمات',
+  stroop:'آزمون استروپ', gonogo:'توجه پیوسته Go/No-Go'
+};
+const MODE_COLORS = { sequence:'#3ee8d8', digit:'#9a86ff', match:'#ffc562', word:'#5be49b', stroop:'#ff9f4d', gonogo:'#ff6f83' };
+
+const SCI_NOTES = {
+  sequence: `<b>حافظه کاری فضایی</b> یکی از زیرسیستم‌های مدل حافظه کاری بدلی (Baddeley) است که در تکالیف ناوبری و حل مسئله بصری نقش کلیدی دارد. تمرین منظم توالی‌های فزاینده، ظرفیت این زیرسیستم را به‌تدریج افزایش می‌دهد.`,
+  digit: `<b>دامنهٔ ارقام رو به جلو</b> یکی از رایج‌ترین زیرآزمون‌های سنجش حافظه کاری کلامی در مقیاس‌های هوشی وکسلر (WAIS-IV) است. میانگین دامنهٔ بزرگسالان سالم معمولاً بین ۵ تا ۷ رقم گزارش شده است.`,
+  match: `<b>حافظهٔ اپیزودیک دیداری</b> توانایی رمزگذاری و بازیابی رابطهٔ میان مکان و هویت اشیاست. این تکلیف از نوع «بازشناسی جفت‌های همراه» (paired-associate recognition) است.`,
+  word: `<b>یادگیری فهرست کلمات</b> برگرفته از الگوی آزمون‌هایی مانند CVLT است که حافظهٔ کلامی آزاد (free recall) را می‌سنجد؛ یعنی توانایی بازیابی اطلاعات بدون سرنخ مستقیم.`,
+  stroop: `<b>اثر استروپ</b> پدیده‌ای شناخته‌شده در روان‌شناسی شناختی است: زمانی که معنای کلمه با رنگ نوشتاری آن ناهم‌خوان باشد، پاسخ‌دهی کندتر و پرخطاتر می‌شود. این تکلیف توجه انتخابی و کنترل بازداری را می‌سنجد.`,
+  gonogo: `<b>پارادایم Go/No-Go</b> یکی از رایج‌ترین ابزارهای سنجش توجه پیوسته (sustained attention) و بازداری پاسخ (response inhibition) در آزمایشگاه‌های روان‌شناسی شناختی و بالینی است.`
+};
+
+/* ---------- ابزار کمکی زمان ---------- */
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function fmtRt(ms){ return ms==null ? '—' : toFa(Math.round(ms)) + ' ms'; }
+
+/* =========================================================================
+   مدیریت پروفایل کاربران (چندکاربره، در حافظهٔ همین جلسه)
+   ========================================================================= */
+const profiles = {};   // key: normalized full name -> profile object
+let currentKey = null;
+let state = null;      // اشاره به پروفایل کاربر فعال
+
+function emptyProfile(fullName){
+  return {
+    name: fullName,
+    createdAt: Date.now(),
+    lastActive: Date.now(),
+    totalScore: 0,
+    streak: 0,
+    bestStreak: 0,
+    roundsPlayed: 0,
+    modes: {
+      sequence: { attempts:0, correct:0, best:0, length:3 },
+      digit:    { attempts:0, correct:0, best:0, length:4 },
+      match:    { attempts:0, correct:0, best:0 },
+      word:     { attempts:0, correct:0, best:0 },
+      stroop:   { attempts:0, correct:0, best:0 },
+      gonogo:   { attempts:0, correct:0, best:0 },
+    },
+    history: []
+  };
+}
+
+function normalizeKey(first, last){
+  return (first.trim()+' '+last.trim()).replace(/\s+/g,' ').trim().toLowerCase();
+}
+
+function initials(fullName){
+  const parts = fullName.trim().split(/\s+/);
+  const a = parts[0] ? parts[0][0] : '';
+  const b = parts[1] ? parts[1][0] : '';
+  return (a+b).toUpperCase();
+}
+
+function loginProfile(first, last){
+  const fullName = (first.trim()+' '+last.trim()).trim();
+  const key = normalizeKey(first, last);
+  if(!profiles[key]){
+    profiles[key] = emptyProfile(fullName);
+  }
+  profiles[key].lastActive = Date.now();
+  currentKey = key;
+  state = profiles[key];
+
+  document.getElementById('userAvatar').textContent = initials(fullName) || '?';
+  document.getElementById('userNameLabel').textContent = fullName;
+
+  document.getElementById('loginOverlay').style.display = 'none';
+  document.getElementById('mainShell').style.display = 'block';
+
+  updateDashboard();
+}
+
+document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+  const first = document.getElementById('firstNameInput').value;
+  const last = document.getElementById('lastNameInput').value;
+  const errEl = document.getElementById('loginError');
+  if(!first.trim() || !last.trim()){
+    errEl.textContent = 'لطفاً نام و نام خانوادگی را کامل وارد کنید.';
+    return;
+  }
+  errEl.textContent = '';
+  loginProfile(first, last);
+});
+[document.getElementById('firstNameInput'), document.getElementById('lastNameInput')].forEach(inp=>{
+  inp.addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('loginSubmitBtn').click(); });
+});
+
+document.getElementById('switchUserBtn').addEventListener('click', () => {
+  document.getElementById('mainShell').style.display = 'none';
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('firstNameInput').value = '';
+  document.getElementById('lastNameInput').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('firstNameInput').focus();
+});
+
+/* =========================================================================
+   گزارش کاربران (مودال)
+   ========================================================================= */
+function renderUsersReport(){
+  const table = document.getElementById('reportTable');
+  const keys = Object.keys(profiles);
+  if(keys.length===0){
+    table.innerHTML = '<div class="report-empty">هنوز هیچ کاربری وارد سیستم نشده است.</div>';
+    return;
+  }
+  const rows = keys.map(k => profiles[k]).sort((a,b)=> b.totalScore - a.totalScore);
+  let html = `
+    <div class="report-row head-row">
+      <div>نام</div><div>امتیاز کل</div><div>سطح</div><div>دقت</div><div>دورها</div><div>آخرین فعالیت</div>
+    </div>`;
+  rows.forEach(p => {
+    let a=0,c=0;
+    Object.values(p.modes).forEach(m=>{a+=m.attempts;c+=m.correct;});
+    const acc = a? Math.round((c/a)*100) : null;
+    const level = Math.floor(p.totalScore/100)+1;
+    const isActive = normalizeKey(p.name.split(' ')[0]||'', p.name.split(' ').slice(1).join(' ')||'') === currentKey;
+    const lastActive = new Date(p.lastActive);
+    const timeStr = lastActive.toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit'});
+    html += `
+      <div class="report-row">
+        <div class="rp-name" data-label="نام"><span class="rp-avatar">${initials(p.name)}</span>${p.name} ${isActive? '<span class="rp-active-tag">فعال</span>' : ''}</div>
+        <div class="rp-score mono" data-label="امتیاز کل">${toFa(p.totalScore)}</div>
+        <div class="rp-level mono" data-label="سطح">${toFa(level)}</div>
+        <div class="rp-acc mono" data-label="دقت">${acc===null ? '—' : toFa(acc)+'٪'}</div>
+        <div class="mono" data-label="دورها">${toFa(p.roundsPlayed)}</div>
+        <div class="mono" data-label="آخرین فعالیت" style="direction:rtl;">${timeStr}</div>
+      </div>`;
+  });
+  table.innerHTML = html;
+}
+document.getElementById('openReportBtn').addEventListener('click', () => {
+  renderUsersReport();
+  document.getElementById('reportModal').classList.add('open');
+});
+document.getElementById('closeReportBtn').addEventListener('click', () => {
+  document.getElementById('reportModal').classList.remove('open');
+});
+document.getElementById('reportModal').addEventListener('click', (e) => {
+  if(e.target.id === 'reportModal') document.getElementById('reportModal').classList.remove('open');
+});
+
+/* =========================================================================
+   پس‌زمینهٔ سیناپسی متحرک (SVG)
+   ========================================================================= */
+(function initSynapse(){
+  const svg = document.getElementById('synapse');
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = window.innerWidth, H = window.innerHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const nodeCount = Math.min(34, Math.floor(W/55));
+  const nodes = Array.from({length:nodeCount}, () => ({
+    x: Math.random()*W, y: Math.random()*H, r: 1.4 + Math.random()*1.8
+  }));
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const dx = nodes[i].x-nodes[j].x, dy = nodes[i].y-nodes[j].y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist < 190 && Math.random() < 0.35){
+        const line = document.createElementNS(NS,'line');
+        line.setAttribute('x1', nodes[i].x); line.setAttribute('y1', nodes[i].y);
+        line.setAttribute('x2', nodes[j].x); line.setAttribute('y2', nodes[j].y);
+        line.setAttribute('stroke', 'rgba(154,134,255,0.10)');
+        line.setAttribute('stroke-width','1');
+        svg.appendChild(line);
+      }
+    }
+  }
+  nodes.forEach((n,idx) => {
+    const c = document.createElementNS(NS,'circle');
+    c.setAttribute('cx', n.x); c.setAttribute('cy', n.y); c.setAttribute('r', n.r);
+    c.setAttribute('fill', idx%3===0 ? 'rgba(62,232,216,0.55)' : 'rgba(154,134,255,0.45)');
+    const dur = (3 + Math.random()*3).toFixed(2);
+    const anim = document.createElementNS(NS,'animate');
+    anim.setAttribute('attributeName','opacity');
+    anim.setAttribute('values','0.2;0.9;0.2');
+    anim.setAttribute('dur', dur+'s');
+    anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    svg.appendChild(c);
+  });
+})();
+
+/* =========================================================================
+   داشبورد
+   ========================================================================= */
+function overallAccuracy(){
+  let a=0,c=0;
+  Object.values(state.modes).forEach(m => { a+=m.attempts; c+=m.correct; });
+  return {a,c, pct: a? Math.round((c/a)*100) : null};
+}
+
+function updateDashboard(){
+  if(!state) return;
+  document.getElementById('totalScore').textContent = toFa(state.totalScore);
+  document.getElementById('streak').textContent = toFa(state.streak);
+  document.getElementById('streakBest').textContent = `بهترین زنجیره: ${toFa(state.bestStreak)}`;
+  document.getElementById('roundsPlayed').textContent = toFa(state.roundsPlayed);
+
+  const acc = overallAccuracy();
+  document.getElementById('accuracyVal').textContent = acc.pct===null ? '—' : toFa(acc.pct)+'٪';
+  document.getElementById('accuracySub').textContent = acc.a===0 ? 'هنوز تلاشی ثبت نشده' : `${toFa(acc.c)} صحیح از ${toFa(acc.a)} تلاش`;
+
+  const level = Math.floor(state.totalScore/100)+1;
+  const within = state.totalScore % 100;
+  document.getElementById('levelNum').textContent = toFa(level);
+  document.getElementById('levelSub').textContent = `${toFa(within)} / ۱۰۰ امتیاز تجربه`;
+  const ring = document.getElementById('levelRing');
+  const circumference = 150.8;
+  ring.style.strokeDashoffset = circumference - (within/100)*circumference;
+
+  const barsEl = document.getElementById('accuracyBars');
+  barsEl.innerHTML = '';
+  Object.entries(state.modes).forEach(([key,m]) => {
+    const pct = m.attempts ? Math.round((m.correct/m.attempts)*100) : 0;
+    const row = document.createElement('div');
+    row.className = 'acc-row';
+    row.innerHTML = `
+      <div class="top"><span>${MODE_LABELS[key]}</span><span class="mono">${m.attempts? toFa(pct)+'٪' : '—'}</span></div>
+      <div class="acc-track"><div class="acc-fill" style="width:${pct}%; background:${MODE_COLORS[key]};"></div></div>
+    `;
+    barsEl.appendChild(row);
+  });
+
+  const histEl = document.getElementById('historyList');
+  if(state.history.length===0){
+    histEl.innerHTML = '<div class="hist-empty">هنوز دوری ثبت نشده است</div>';
+  } else {
+    histEl.innerHTML = state.history.slice(-8).reverse().map(h => `
+      <div class="hist-row">
+        <span class="mode">${h.label}</span>
+        <span class="res ${h.ok?'ok':'bad'}">${h.detail}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function logRound(mode, ok, detail, scoreDelta){
+  state.roundsPlayed++;
+  state.modes[mode].attempts++;
+  if(ok){
+    state.modes[mode].correct++;
+    state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+  } else {
+    state.streak = 0;
+  }
+  state.totalScore = Math.max(0, state.totalScore + scoreDelta);
+  state.lastActive = Date.now();
+  state.history.push({mode, label:MODE_LABELS[mode], ok, detail, score:scoreDelta});
+  updateDashboard();
+}
+
+/* =========================================================================
+   تب‌ها
+   ========================================================================= */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.dataset.mode;
+    document.querySelectorAll('.game-mode-view').forEach(v=>v.style.display='none');
+    document.getElementById('view-'+mode).style.display='block';
+    document.getElementById('sciNote').innerHTML = SCI_NOTES[mode];
+  });
+});
+
+/* =========================================================================
+   بازی ۱: توالی فضایی (Corsi-like)
+   ========================================================================= */
+(function sequenceGame(){
+  const grid = document.getElementById('seqGrid');
+  const statusEl = document.getElementById('seqStatus');
+  const startBtn = document.getElementById('seqStartBtn');
+  const tiles = [];
+  for(let i=0;i<9;i++){
+    const t = document.createElement('div');
+    t.className = 'seq-tile';
+    t.dataset.idx = i;
+    grid.appendChild(t);
+    tiles.push(t);
+  }
+
+  let sequence = [];
+  let userStep = 0;
+  let accepting = false;
+
+  function randTile(){ return Math.floor(Math.random()*9); }
+
+  function buildSequence(len){
+    const seq = [];
+    let last = -1;
+    for(let i=0;i<len;i++){
+      let n;
+      do { n = randTile(); } while(n===last);
+      last = n;
+      seq.push(n);
+    }
+    return seq;
+  }
+
+  async function playback(seq){
+    accepting = false;
+    tiles.forEach(t=>t.classList.add('disabled'));
+    statusEl.className = 'status-line wait';
+    statusEl.textContent = 'به دقت نگاه کنید...';
+    await sleep(500);
+    for(const idx of seq){
+      tiles[idx].classList.add('lit');
+      await sleep(480);
+      tiles[idx].classList.remove('lit');
+      await sleep(220);
+    }
+    tiles.forEach(t=>t.classList.remove('disabled'));
+    accepting = true;
+    userStep = 0;
+    statusEl.className = 'status-line';
+    statusEl.textContent = `اکنون توالی را با همان ترتیب لمس کنید (طول: ${toFa(seq.length)})`;
+  }
+
+  tiles.forEach(t => {
+    t.addEventListener('click', () => {
+      if(!accepting || !state) return;
+      const idx = +t.dataset.idx;
+      const expected = sequence[userStep];
+      if(idx === expected){
+        t.classList.add('user-ok');
+        setTimeout(()=>t.classList.remove('user-ok'), 260);
+        userStep++;
+        if(userStep === sequence.length){
+          accepting = false;
+          const m = state.modes.sequence;
+          m.length = Math.min(9, m.length+1);
+          m.best = Math.max(m.best, sequence.length);
+          statusEl.className = 'status-line ok';
+          statusEl.textContent = `آفرین! توالی درست بازتولید شد. طول بعدی: ${toFa(m.length)}`;
+          logRound('sequence', true, `طول ${toFa(sequence.length)} ✓`, 10*sequence.length);
+          startBtn.disabled = false;
+        }
+      } else {
+        accepting = false;
+        t.classList.add('user-bad');
+        tiles.forEach(tt=>tt.classList.add('disabled'));
+        const m = state.modes.sequence;
+        m.length = Math.max(3, m.length-1);
+        statusEl.className = 'status-line bad';
+        statusEl.textContent = `پاسخ نادرست بود. توالی صحیح ${toFa(sequence.length)} خانه بود. طول بعدی کاهش یافت به ${toFa(m.length)}`;
+        logRound('sequence', false, `طول ${toFa(sequence.length)} ✗`, -5);
+        startBtn.disabled = false;
+      }
+    });
+  });
+
+  startBtn.addEventListener('click', async () => {
+    if(!state) return;
+    startBtn.disabled = true;
+    tiles.forEach(tt=>{tt.classList.remove('user-ok','user-bad');});
+    const len = state.modes.sequence.length;
+    sequence = buildSequence(len);
+    await playback(sequence);
+  });
+})();
+
+/* =========================================================================
+   بازی ۲: دامنهٔ عددی (Digit Span)
+   ========================================================================= */
+(function digitGame(){
+  const display = document.getElementById('digitDisplay');
+  const inputWrap = document.getElementById('digitInputWrap');
+  const input = document.getElementById('digitInput');
+  const submitBtn = document.getElementById('digitSubmitBtn');
+  const statusEl = document.getElementById('digitStatus');
+  const startBtn = document.getElementById('digitStartBtn');
+  let currentSeq = [];
+  let misses = 0;
+
+  function genSeq(len){
+    const seq = [];
+    for(let i=0;i<len;i++) seq.push(Math.floor(Math.random()*10));
+    return seq;
+  }
+
+  async function playback(seq){
+    inputWrap.style.display = 'none';
+    input.value = '';
+    startBtn.disabled = true;
+    statusEl.className = 'status-line wait';
+    statusEl.textContent = 'رشتهٔ اعداد در حال نمایش است...';
+    display.textContent = '...';
+    await sleep(700);
+    for(const d of seq){
+      display.textContent = d;
+      await sleep(850);
+      display.textContent = '—';
+      await sleep(250);
+    }
+    display.textContent = '؟';
+    inputWrap.style.display = 'flex';
+    input.focus();
+    statusEl.className = 'status-line';
+    statusEl.textContent = `ارقام را به همان ترتیب وارد کنید (طول: ${toFa(seq.length)})`;
+  }
+
+  function checkAnswer(){
+    if(!state) return;
+    const raw = input.value.replace(/[^0-9۰-۹]/g,'');
+    const normalized = raw.split('').map(ch => {
+      const idx = faDigits.indexOf(ch);
+      return idx>=0 ? String(idx) : ch;
+    }).join('');
+    const userSeq = normalized.split('').map(Number);
+    const ok = userSeq.length===currentSeq.length && userSeq.every((v,i)=>v===currentSeq[i]);
+    const m = state.modes.digit;
+    if(ok){
+      misses = 0;
+      m.length = Math.min(12, m.length+1);
+      m.best = Math.max(m.best, currentSeq.length);
+      statusEl.className = 'status-line ok';
+      statusEl.textContent = `درست بود! دامنهٔ بعدی: ${toFa(m.length)} رقم`;
+      logRound('digit', true, `${toFa(currentSeq.length)} رقم ✓`, 8*currentSeq.length);
+    } else {
+      misses++;
+      if(misses>=2){ m.length = Math.max(3, m.length-1); misses=0; }
+      const correctStr = currentSeq.join('');
+      statusEl.className = 'status-line bad';
+      statusEl.textContent = `نادرست. پاسخ صحیح: ${toFa(correctStr)}`;
+      logRound('digit', false, `${toFa(currentSeq.length)} رقم ✗`, -4);
+    }
+    inputWrap.style.display = 'none';
+    display.textContent = 'آماده';
+    startBtn.disabled = false;
+  }
+
+  submitBtn.addEventListener('click', checkAnswer);
+  input.addEventListener('keydown', e => { if(e.key==='Enter') checkAnswer(); });
+
+  startBtn.addEventListener('click', async () => {
+    if(!state) return;
+    currentSeq = genSeq(state.modes.digit.length);
+    await playback(currentSeq);
+  });
+})();
+
+/* =========================================================================
+   بازی ۳: جفت‌یابی دیداری (Memory Match)
+   ========================================================================= */
+(function matchGame(){
+  const grid = document.getElementById('matchGrid');
+  const statusEl = document.getElementById('matchStatus');
+  const startBtn = document.getElementById('matchStartBtn');
+  const symbols = ['🧠','⚡','🔬','🧬','💡','🔭','⚗️','🧪'];
+
+  let cards = [];
+  let flipped = [];
+  let matchedCount = 0;
+  let moves = 0;
+  let timerInt = null;
+  let seconds = 0;
+  let lock = false;
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  function fmtTime(s){
+    const m = Math.floor(s/60), sec = s%60;
+    return toFa(String(m).padStart(2,'0')) + ':' + toFa(String(sec).padStart(2,'0'));
+  }
+
+  function buildBoard(){
+    grid.innerHTML = '';
+    const deck = shuffle([...symbols, ...symbols]);
+    cards = deck.map((sym,i) => ({sym, matched:false, idx:i}));
+    cards.forEach(cardData => {
+      const el = document.createElement('div');
+      el.className = 'match-card';
+      el.innerHTML = `<div class="match-face match-front"></div><div class="match-face match-back">${cardData.sym}</div>`;
+      el.addEventListener('click', () => onFlip(el, cardData));
+      grid.appendChild(el);
+      cardData.el = el;
+    });
+    flipped = []; matchedCount = 0; moves = 0; seconds = 0; lock=false;
+    statusEl.innerHTML = `حرکت: <span class="mono">۰</span> &nbsp;·&nbsp; زمان: <span class="mono" id="matchTimer">۰۰:۰۰</span>`;
+    clearInterval(timerInt);
+    timerInt = setInterval(()=>{
+      seconds++;
+      const t = document.getElementById('matchTimer');
+      if(t) t.textContent = fmtTime(seconds);
+    },1000);
+  }
+
+  function onFlip(el, cardData){
+    if(lock || cardData.matched || flipped.includes(cardData) || !state) return;
+    el.classList.add('flipped');
+    flipped.push(cardData);
+    if(flipped.length===2){
+      lock = true;
+      moves++;
+      const mv = document.querySelector('#matchStatus .mono');
+      if(mv) mv.textContent = toFa(moves);
+      const [a,b] = flipped;
+      if(a.sym===b.sym){
+        a.matched=true; b.matched=true;
+        a.el.classList.add('matched'); b.el.classList.add('matched');
+        matchedCount++;
+        flipped = [];
+        lock = false;
+        if(matchedCount === symbols.length){
+          clearInterval(timerInt);
+          const m = state.modes.match;
+          const scoreVal = Math.max(20, 240 - moves*6 - seconds*2);
+          m.best = m.best ? Math.min(m.best, moves) : moves;
+          logRound('match', true, `${toFa(moves)} حرکت / ${fmtTime(seconds)}`, scoreVal);
+          statusEl.innerHTML = `<span style="color:var(--accent-green); font-weight:700;">تمام جفت‌ها پیدا شد! (${toFa(moves)} حرکت، ${fmtTime(seconds)})</span>`;
+          startBtn.disabled = false;
+        }
+      } else {
+        setTimeout(()=>{
+          a.el.classList.remove('flipped');
+          b.el.classList.remove('flipped');
+          flipped = [];
+          lock = false;
+        }, 650);
+      }
+    }
+  }
+
+  startBtn.addEventListener('click', () => { startBtn.disabled=true; buildBoard(); startBtn.disabled=false; });
+  buildBoard();
+})();
+
+/* =========================================================================
+   بازی ۴: یادآوری آزاد کلمات
+   ========================================================================= */
+(function wordGame(){
+  const cloud = document.getElementById('wordCloud');
+  const timerWrap = document.getElementById('wordTimerWrap');
+  const timerBar = document.getElementById('wordTimerBar');
+  const inputArea = document.getElementById('wordInput');
+  const submitBtn = document.getElementById('wordSubmitBtn');
+  const statusEl = document.getElementById('wordStatus');
+  const startBtn = document.getElementById('wordStartBtn');
+
+  const POOL = ['دریا','کتاب','ستاره','قطار','باغچه','آینه','چراغ','کوه','رودخانه','پنجره',
+    'ساعت','گلدان','جنگل','پرنده','ابر','نامه','کلید','صندلی','باران','آفتاب',
+    'جزیره','پل','کوزه','فانوس','دفتر','بادبادک','چشمه','قایق','تپه','گیتار'];
+
+  let currentWords = [];
+  let countdownInt = null;
+
+  function pickWords(n){
+    const shuffled = [...POOL].sort(()=>Math.random()-0.5);
+    return shuffled.slice(0,n);
+  }
+
+  function startRound(){
+    if(!state) return;
+    startBtn.disabled = true;
+    const n = 10;
+    currentWords = pickWords(n);
+    cloud.innerHTML = currentWords.map(w=>`<div class="word-chip">${w}</div>`).join('');
+    inputArea.style.display='none';
+    submitBtn.style.display='none';
+    inputArea.value='';
+    timerWrap.style.display='block';
+    timerBar.style.width='100%';
+    statusEl.className='status-line wait';
+    statusEl.textContent = `فهرست را حفظ کنید — زمان باقی‌مانده...`;
+
+    const studyTime = 18;
+    let elapsed = 0;
+    clearInterval(countdownInt);
+    countdownInt = setInterval(()=>{
+      elapsed++;
+      const pct = Math.max(0,100 - (elapsed/studyTime)*100);
+      timerBar.style.width = pct+'%';
+      if(elapsed>=studyTime){
+        clearInterval(countdownInt);
+        cloud.innerHTML = '';
+        timerWrap.style.display='none';
+        inputArea.style.display='block';
+        submitBtn.style.display='inline-block';
+        inputArea.focus();
+        statusEl.className='status-line';
+        statusEl.textContent = 'حالا کلماتی که به‌یاد می‌آورید را بنویسید';
+      }
+    },1000);
+  }
+
+  function submitRound(){
+    if(!state) return;
+    const raw = inputArea.value.trim();
+    const userWords = raw.split(/[\s,،\n]+/).map(w=>w.trim()).filter(Boolean);
+    const correctSet = new Set(currentWords);
+    const uniqueUser = [...new Set(userWords)];
+    const correctFound = uniqueUser.filter(w=>correctSet.has(w));
+    const falsePositives = uniqueUser.filter(w=>!correctSet.has(w));
+    const recallCount = correctFound.length;
+    const total = currentWords.length;
+    const ok = recallCount >= Math.ceil(total*0.6);
+
+    const m = state.modes.word;
+    m.best = Math.max(m.best, recallCount);
+    const scoreVal = recallCount*12 - falsePositives.length*4;
+    logRound('word', ok, `${toFa(recallCount)}/${toFa(total)} صحیح`, scoreVal);
+
+    statusEl.className = ok ? 'status-line ok' : 'status-line bad';
+    statusEl.textContent = `${toFa(recallCount)} از ${toFa(total)} کلمه به‌درستی یادآوری شد` +
+      (falsePositives.length ? ` (${toFa(falsePositives.length)} مورد نادرست)` : '');
+
+    inputArea.style.display='none';
+    submitBtn.style.display='none';
+    cloud.innerHTML = `<div class="word-chip" style="opacity:.6">فهرست اصلی: ${currentWords.join('، ')}</div>`;
+    startBtn.disabled = false;
+  }
+
+  startBtn.addEventListener('click', startRound);
+  submitBtn.addEventListener('click', submitRound);
+})();
+
+/* =========================================================================
+   بازی ۵: آزمون استروپ (توجه انتخابی)
+   ========================================================================= */
+(function stroopGame(){
+  const wordEl = document.getElementById('stroopWord');
+  const choicesEl = document.getElementById('stroopChoices');
+  const statusEl = document.getElementById('stroopStatus');
+  const startBtn = document.getElementById('stroopStartBtn');
+  const trialNumEl = document.getElementById('stroopTrialNum');
+  const correctNumEl = document.getElementById('stroopCorrectNum');
+  const avgRtEl = document.getElementById('stroopAvgRt');
+
+  const COLORS = [
+    {name:'قرمز', hex:'#ff5d6c'}, {name:'آبی', hex:'#4d8dff'}, {name:'سبز', hex:'#4ddb85'},
+    {name:'زرد', hex:'#ffd75e'}, {name:'بنفش', hex:'#b98bff'}, {name:'نارنجی', hex:'#ff9f4d'}
+  ];
+  const TOTAL_TRIALS = 15;
+  let trial = 0;
+  let correctCount = 0;
+  let rtSum = 0;
+  let rtCount = 0;
+  let onset = 0;
+  let currentInk = null;
+  let running = false;
+
+  function shuffle(arr){
+    const a = [...arr];
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  function renderChoices(){
+    const order = shuffle(COLORS);
+    choicesEl.innerHTML = '';
+    order.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'stroop-btn';
+      btn.style.background = c.hex;
+      btn.textContent = c.name;
+      btn.addEventListener('click', () => onAnswer(c));
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function nextTrial(){
+    if(trial >= TOTAL_TRIALS){ finishRound(); return; }
+    trial++;
+    trialNumEl.textContent = `${toFa(trial)}/${toFa(TOTAL_TRIALS)}`;
+    const wordMeaning = COLORS[Math.floor(Math.random()*COLORS.length)];
+    let ink = COLORS[Math.floor(Math.random()*COLORS.length)];
+    // بیشتر کوشش‌ها ناهم‌خوان باشند تا تداخل واقعی رخ دهد
+    if(Math.random() < 0.72){
+      while(ink.name === wordMeaning.name){ ink = COLORS[Math.floor(Math.random()*COLORS.length)]; }
+    }
+    currentInk = ink;
+    wordEl.textContent = wordMeaning.name;
+    wordEl.style.color = ink.hex;
+    renderChoices();
+    onset = performance.now();
+    statusEl.className = 'status-line';
+    statusEl.textContent = 'روی رنگِ جوهرِ کلمه بزنید، نه معنی آن';
+  }
+
+  function onAnswer(chosen){
+    if(!running || !state) return;
+    const rt = performance.now() - onset;
+    const ok = chosen.hex === currentInk.hex;
+    if(ok){ correctCount++; rtSum += rt; rtCount++; }
+    statusEl.className = ok ? 'status-line ok' : 'status-line bad';
+    statusEl.textContent = ok ? `درست (${fmtRt(rt)})` : `نادرست — رنگ صحیح: ${currentInk.name}`;
+    correctNumEl.textContent = toFa(correctCount);
+    avgRtEl.textContent = rtCount ? fmtRt(rtSum/rtCount) : '—';
+    setTimeout(nextTrial, 400);
+  }
+
+  function finishRound(){
+    running = false;
+    const accPct = Math.round((correctCount/TOTAL_TRIALS)*100);
+    const avgRt = rtCount ? Math.round(rtSum/rtCount) : 0;
+    const m = state.modes.stroop;
+    m.best = Math.max(m.best, accPct);
+    const scoreVal = Math.max(10, correctCount*8 - Math.round(avgRt/40));
+    const ok = accPct >= 70;
+    logRound('stroop', ok, `${toFa(accPct)}٪ دقت / ${fmtRt(avgRt)}`, scoreVal);
+    statusEl.className = ok ? 'status-line ok' : 'status-line bad';
+    statusEl.textContent = `پایان دور — دقت: ${toFa(accPct)}٪، میانگین زمان پاسخ: ${fmtRt(avgRt)}`;
+    startBtn.disabled = false;
+    wordEl.textContent = 'آماده';
+    wordEl.style.color = 'var(--text-1)';
+    choicesEl.innerHTML = '';
+  }
+
+  startBtn.addEventListener('click', () => {
+    if(!state) return;
+    startBtn.disabled = true;
+    trial = 0; correctCount = 0; rtSum = 0; rtCount = 0; running = true;
+    trialNumEl.textContent = `۰/${toFa(TOTAL_TRIALS)}`;
+    correctNumEl.textContent = '۰';
+    avgRtEl.textContent = '—';
+    nextTrial();
+  });
+})();
+
+/* =========================================================================
+   بازی ۶: توجه پیوسته Go / No-Go
+   ========================================================================= */
+(function gngGame(){
+  const circle = document.getElementById('gngCircle');
+  const statusEl = document.getElementById('gngStatus');
+  const startBtn = document.getElementById('gngStartBtn');
+  const trialNumEl = document.getElementById('gngTrialNum');
+  const hitsEl = document.getElementById('gngHits');
+  const falseEl = document.getElementById('gngFalse');
+  const avgRtEl = document.getElementById('gngAvgRt');
+
+  const TOTAL_TRIALS = 20;
+  const STIM_DURATION = 850;
+  let sequence = [];
+  let trialIdx = 0;
+  let running = false;
+  let waitingResponse = false;
+  let responded = false;
+  let onset = 0;
+  let stimTimeout = null;
+
+  let hits=0, misses=0, falseAlarms=0, correctRejections=0, rtSum=0, rtCount=0;
+
+  function buildSequence(){
+    const seq = [];
+    for(let i=0;i<TOTAL_TRIALS;i++) seq.push(Math.random() < 0.75 ? 'go' : 'nogo');
+    return seq;
+  }
+
+  function endTrial(kind){
+    waitingResponse = false;
+    circle.className = 'gng-stage-circle';
+    circle.textContent = '···';
+    if(kind==='go' && !responded){ misses++; }
+    if(kind==='nogo' && !responded){ correctRejections++; }
+    updateMeta();
+    if(trialIdx >= TOTAL_TRIALS){ finishRound(); return; }
+    const isi = 500 + Math.random()*700;
+    setTimeout(nextTrial, isi);
+  }
+
+  function nextTrial(){
+    if(!running) return;
+    if(trialIdx >= TOTAL_TRIALS){ finishRound(); return; }
+    const kind = sequence[trialIdx];
+    trialIdx++;
+    trialNumEl.textContent = `${toFa(trialIdx)}/${toFa(TOTAL_TRIALS)}`;
+    responded = false;
+    waitingResponse = true;
+    onset = performance.now();
+    circle.className = 'gng-stage-circle ' + kind;
+    circle.textContent = kind==='go' ? 'بزن!' : 'صبر کن';
+    clearTimeout(stimTimeout);
+    stimTimeout = setTimeout(()=>endTrial(kind), STIM_DURATION);
+  }
+
+  function updateMeta(){
+    hitsEl.textContent = toFa(hits);
+    falseEl.textContent = toFa(falseAlarms + misses);
+    avgRtEl.textContent = rtCount ? fmtRt(rtSum/rtCount) : '—';
+  }
+
+  function onRespond(){
+    if(!running || !waitingResponse || responded || !state) return;
+    responded = true;
+    const rt = performance.now() - onset;
+    const kind = sequence[trialIdx-1];
+    if(kind==='go'){ hits++; rtSum += rt; rtCount++; statusEl.className='status-line ok'; statusEl.textContent = `پاسخ درست (${fmtRt(rt)})`; }
+    else { falseAlarms++; statusEl.className='status-line bad'; statusEl.textContent = 'خطا: نباید پاسخ می‌دادید'; }
+    updateMeta();
+  }
+
+  circle.addEventListener('click', onRespond);
+  window.addEventListener('keydown', (e) => { if(e.code==='Space' && running){ e.preventDefault(); onRespond(); } });
+
+  function finishRound(){
+    running = false;
+    clearTimeout(stimTimeout);
+    const totalGo = sequence.filter(s=>s==='go').length;
+    const totalNoGo = sequence.filter(s=>s==='nogo').length;
+    const accPct = Math.round(((hits+correctRejections)/TOTAL_TRIALS)*100);
+    const avgRt = rtCount ? Math.round(rtSum/rtCount) : 0;
+    const m = state.modes.gonogo;
+    m.best = Math.max(m.best, accPct);
+    const scoreVal = Math.max(10, accPct*2 - Math.round(avgRt/25) - falseAlarms*6);
+    const ok = accPct >= 75;
+    logRound('gonogo', ok, `${toFa(accPct)}٪ دقت / ${fmtRt(avgRt)}`, scoreVal);
+    statusEl.className = ok ? 'status-line ok' : 'status-line bad';
+    statusEl.textContent = `پایان دور — دقت کلی: ${toFa(accPct)}٪ (Go: ${toFa(totalGo)}, No-Go: ${toFa(totalNoGo)}) — خطای پاسخ نابجا: ${toFa(falseAlarms)}`;
+    startBtn.disabled = false;
+    circle.className = 'gng-stage-circle';
+    circle.textContent = 'آماده';
+  }
+
+  startBtn.addEventListener('click', () => {
+    if(!state) return;
+    startBtn.disabled = true;
+    sequence = buildSequence();
+    trialIdx = 0; hits=0; misses=0; falseAlarms=0; correctRejections=0; rtSum=0; rtCount=0;
+    running = true;
+    trialNumEl.textContent = `۰/${toFa(TOTAL_TRIALS)}`;
+    updateMeta();
+    statusEl.className = 'status-line wait';
+    statusEl.textContent = 'آماده باشید...';
+    setTimeout(nextTrial, 900);
+  });
+})();
+</script>
+</body>
+</html>

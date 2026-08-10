@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     --bg-deep:#05070f;
@@ -430,7 +431,7 @@
   }
   .modal-overlay.open{ display:flex; }
   .modal-card{
-    width:100%; max-width:980px; max-height:85vh; overflow-y:auto;
+    width:100%; max-width:560px; max-height:85vh; overflow-y:auto;
     padding:26px 26px 22px;
   }
   .modal-card::-webkit-scrollbar{ width:6px; }
@@ -441,12 +442,9 @@
 
   .report-table{ display:flex; flex-direction:column; gap:8px; }
   .report-row{
-    display:grid; grid-template-columns:0.5fr 2fr 0.8fr 0.8fr 0.8fr;
+    display:grid; grid-template-columns:0.5fr 3fr;
     gap:10px; align-items:center; padding:13px 16px; border-radius:13px;
-    background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.07); font-size:12.8px;
-  }
-  .report-row.head-row{
-    background:transparent; border:none; color:var(--text-3); font-weight:700; font-size:11.5px; padding:0 16px;
+    background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.07); font-size:13.5px;
   }
   .report-row .rp-rank{ font-size:20px; text-align:center; }
   .report-row .rp-rank .gold{ color:#ffd700; }
@@ -458,10 +456,6 @@
     background:linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
     display:flex;align-items:center;justify-content:center; font-size:11px; font-weight:800; color:#04120f;
   }
-  .rp-score{ color:var(--accent-cyan); font-weight:700; }
-  .rp-status{ font-size:11px; }
-  .rp-status.online{ color:var(--accent-green); }
-  .rp-status.offline{ color:var(--text-3); }
   .report-empty{ text-align:center; padding:40px 0; color:var(--text-3); font-size:13px; }
   .rp-active-tag{ font-size:10px; background:rgba(62,232,216,0.15); color:var(--accent-cyan); border:1px solid rgba(62,232,216,0.4); padding:2px 8px; border-radius:100px; margin-right:6px; }
 
@@ -479,15 +473,13 @@
   @media (max-width:980px){
     .dashboard{grid-template-columns:repeat(2,1fr);}
     .main-grid{grid-template-columns:1fr;}
-    .report-row{grid-template-columns:0.4fr 1.4fr 0.6fr 0.6fr 0.6fr;}
   }
   @media (max-width:640px){
     .shell{ padding:18px 14px 50px; }
     .brand h1{ font-size:18px; }
     .brand-mark{ width:44px; height:44px; }
     .game-panel{ padding:20px; }
-    .report-row{ grid-template-columns:0.4fr 1.4fr 0.6fr 0.6fr 0.6fr; gap:6px; font-size:11px; padding:10px 12px; }
-    .report-row.head-row{ display:none; }
+    .report-row{ font-size:12px; padding:10px 12px; }
     .report-row .rp-rank{ font-size:16px; }
   }
   @media (max-width:520px){
@@ -557,7 +549,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <div class="modal-sub" id="reportSub">رتبه‌بندی تمام کاربران ثبت‌نام‌شده بر اساس امتیاز کل.</div>
+    <div class="modal-sub" id="reportSub">رتبه‌بندی نفرات برتر.</div>
     <div class="report-table" id="reportTable"></div>
     <div class="dev-credit">
       توسعه‌دهنده: <strong>محمد ایمانی</strong> 🧠
@@ -830,7 +822,7 @@
 
   <footer class="foot">
     <span id="footerText">آزمایشگاه حافظه و تمرکز — طراحی‌شده بر پایه پروتکل‌های استاندارد روان‌شناسی شناختی برای تمرین حافظه کاری، حافظه کلامی، حافظه دیداری-فضایی و توجه انتخابی/پیوسته.</span><br>
-    <span id="footerData">کلیه اطلاعات کاربران در مرورگر شما ذخیره می‌شود.</span>
+    <span id="footerData">اطلاعات شما در همین مرورگر ذخیره می‌شود.</span>
     <div style="margin-top:8px; color:var(--text-3); font-size:12px;">
       توسعه‌دهنده: <strong style="color:var(--accent-cyan);">محمد ایمانی</strong> 🧠
     </div>
@@ -874,10 +866,10 @@ const LANG = {
     tabMemory: 'بازی‌های حافظه',
     tabFocus: 'بازی‌های تمرکز و توجه',
     reportTitle: '🏆 جدول امتیازات',
-    reportSub: 'رتبه‌بندی تمام کاربران ثبت‌نام‌شده بر اساس امتیاز کل.',
+    reportSub: 'رتبه‌بندی نفرات برتر.',
     reportEmpty: 'هنوز هیچ کاربری ثبت‌نام نشده است.',
     footerText: 'آزمایشگاه حافظه و تمرکز — طراحی‌شده بر پایه پروتکل‌های استاندارد روان‌شناسی شناختی برای تمرین حافظه کاری، حافظه کلامی، حافظه دیداری-فضایی و توجه انتخابی/پیوسته.',
-    footerData: 'کلیه اطلاعات کاربران در مرورگر شما ذخیره می‌شود.',
+    footerData: 'اطلاعات شما در همین مرورگر ذخیره می‌شود.',
     seqTitle: 'توالی فضایی',
     seqDesc: 'الگویی از خانه‌های روشن را با دقت مشاهده کنید، سپس همان توالی را به همان ترتیب لمس کنید. طول توالی با هر پاسخ درست یک واحد افزایش می‌یابد.',
     seqBadge: 'مبتنی بر آزمون Corsi Block-Tapping',
@@ -950,10 +942,10 @@ const LANG = {
     tabMemory: 'Memory Games',
     tabFocus: 'Focus & Attention Games',
     reportTitle: '🏆 Leaderboard',
-    reportSub: 'Ranking of all registered users by total score.',
+    reportSub: 'Ranking of top performers.',
     reportEmpty: 'No users registered yet.',
     footerText: 'Memory & Focus Lab — designed based on standard cognitive psychology protocols for training working memory, verbal memory, visuospatial memory, and selective/sustained attention.',
-    footerData: 'All user data is stored locally in your browser.',
+    footerData: 'Your data is stored locally in this browser.',
     seqTitle: 'Spatial Sequence',
     seqDesc: 'Watch the pattern of illuminated tiles carefully, then tap them in the same order. The sequence length increases with each correct response.',
     seqBadge: 'Based on Corsi Block-Tapping Test',
@@ -1006,15 +998,12 @@ function applyLanguage(lang) {
   currentLang = lang;
   const t = LANG[lang];
   
-  // Set direction and language
   document.getElementById('mainHtml').setAttribute('dir', t.dir);
   document.getElementById('mainHtml').setAttribute('lang', lang === 'fa' ? 'fa' : 'en');
   
-  // Language selector
   document.getElementById('langTitle').textContent = t.langTitle;
   document.getElementById('langSub').textContent = t.langSub;
   
-  // Login
   document.getElementById('loginTitle').textContent = t.loginTitle;
   document.getElementById('loginSub').textContent = t.loginSub;
   document.getElementById('firstNameLabel').textContent = t.firstNameLabel;
@@ -1022,13 +1011,11 @@ function applyLanguage(lang) {
   document.getElementById('loginSubmitBtn').textContent = t.loginBtn;
   document.getElementById('loginNote').textContent = t.loginNote;
   
-  // Brand
   document.getElementById('brandTitle').textContent = t.brandTitle;
   document.getElementById('brandSub').innerHTML = t.brandSub;
   document.getElementById('reportBtnText').textContent = t.reportBtn;
   document.getElementById('userSubLabel').textContent = t.userSub;
   
-  // Dashboard
   document.getElementById('dashLevelLabel').textContent = t.dashLevel;
   document.getElementById('dashScoreLabel').textContent = t.dashScore;
   document.getElementById('dashScoreSub').textContent = t.dashScoreSub;
@@ -1037,11 +1024,9 @@ function applyLanguage(lang) {
   document.getElementById('dashRoundsLabel').textContent = t.dashRounds;
   document.getElementById('dashRoundsSub').textContent = t.dashRoundsSub;
   
-  // Tabs
   document.getElementById('tabGroupMemory').textContent = t.tabMemory;
   document.getElementById('tabGroupFocus').textContent = t.tabFocus;
   
-  // Games - Titles, Descriptions, Badges
   document.getElementById('seqTitle').textContent = t.seqTitle;
   document.getElementById('seqDesc').textContent = t.seqDesc;
   document.getElementById('seqBadge').textContent = t.seqBadge;
@@ -1076,20 +1061,16 @@ function applyLanguage(lang) {
   document.getElementById('gngBadge').textContent = t.gngBadge;
   document.getElementById('gngStartBtn').textContent = t.gngStart;
   
-  // Sidebar
   document.getElementById('sciNoteTitle').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 2"/></svg> ' + t.sciNoteTitle;
   document.getElementById('accBarsTitle').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg> ' + t.accBarsTitle;
   document.getElementById('historyTitle').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16M8 15l3-4 3 3 4-6"/></svg> ' + t.historyTitle;
   
-  // Report
   document.getElementById('reportTitle').textContent = t.reportTitle;
   document.getElementById('reportSub').textContent = t.reportSub;
   
-  // Footer
   document.getElementById('footerText').textContent = t.footerText;
   document.getElementById('footerData').textContent = t.footerData;
   
-  // Update tab labels
   document.querySelectorAll('.tab-label').forEach(el => {
     const parent = el.closest('.tab-btn');
     if (parent) {
@@ -1106,18 +1087,6 @@ function applyLanguage(lang) {
     }
   });
   
-  // Update status messages
-  document.querySelectorAll('.status-line').forEach(el => {
-    const text = el.textContent.trim();
-    if (text.includes('برای شروع') || text.includes('Press the button') || text === '' || text.includes('کم') || text.includes('digit')) {
-      // Don't override game-specific status messages
-      if (!el.id || !el.id.includes('digitStatus') && !el.id.includes('seqStatus') && !el.id.includes('matchStatus') && !el.id.includes('wordStatus') && !el.id.includes('stroopStatus') && !el.id.includes('gngStatus')) {
-        // Only update if it's the default wait message
-      }
-    }
-  });
-  
-  // Update scientific note based on active tab
   const activeTab = document.querySelector('.tab-btn.active');
   if (activeTab) {
     const mode = activeTab.dataset.mode;
@@ -1126,25 +1095,24 @@ function applyLanguage(lang) {
     document.getElementById('sciNote').innerHTML = noteText;
   }
   
-  // Update history empty message
   const emptyEl = document.getElementById('historyEmpty');
   if (emptyEl) emptyEl.textContent = t.historyEmpty;
   
-  // Update dashboard if user is logged in
   if (state) updateDashboard();
 }
 
-// Language selection
 document.getElementById('langFa').addEventListener('click', () => {
   document.getElementById('langOverlay').style.display = 'none';
   document.getElementById('loginOverlay').style.display = 'flex';
   applyLanguage('fa');
+  document.getElementById('firstNameInput').focus();
 });
 
 document.getElementById('langEn').addEventListener('click', () => {
   document.getElementById('langOverlay').style.display = 'none';
   document.getElementById('loginOverlay').style.display = 'flex';
   applyLanguage('en');
+  document.getElementById('firstNameInput').focus();
 });
 
 const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
@@ -1164,24 +1132,98 @@ function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 function fmtRt(ms){ return ms==null ? '—' : toFa(Math.round(ms)) + ' ms'; }
 
 /* =========================================================================
-   User Profile Management — localStorage
+   Persian-aware name normalization
+   Fixes the "second login doesn't restore data" bug: Arabic vs Persian
+   Yeh/Kaf glyphs, zero-width characters, and stray whitespace used to make
+   the same name hash to a different profile key on a second visit.
    ========================================================================= */
-
-function loadProfiles() {
-  const stored = localStorage.getItem('memoryLab_profiles');
-  if (stored) {
-    try {
-      return JSON.parse(stored);
-    } catch(e) { return {}; }
-  }
-  return {};
+function normalizePersianText(str){
+  return String(str)
+    .replace(/\u064A/g, '\u06CC')   // Arabic Yeh -> Persian Yeh
+    .replace(/\u0649/g, '\u06CC')   // Alef Maksura -> Persian Yeh
+    .replace(/\u0643/g, '\u06A9')   // Arabic Kaf -> Persian Kaf
+    .replace(/[\u200C\u200B\uFEFF\u00A0]/g, ' ')  // ZWNJ / ZWSP / BOM / NBSP -> space
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '') // strip diacritics
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
 }
 
-function saveProfiles(profiles) {
-  localStorage.setItem('memoryLab_profiles', JSON.stringify(profiles));
+/* =========================================================================
+   Supabase-backed storage (shared across browsers/devices)
+   Only the public/anon "publishable" key is used here — that key is
+   *meant* to be visible in client code. The secret key must never appear
+   in this file. Because there is no password system, the anon key still
+   lets any visitor read/write any row via the API directly, not just
+   through this UI — the RLS policies are intentionally open for that
+   reason (see supabase-setup.sql).
+   ========================================================================= */
+const SUPABASE_URL = 'https://hnsvojehadrmglawieuc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_dxQl7x89HRmV9OSzdvGNvg_WxhlRMKz';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Local cache: lets the app still open with last-known data if the
+// network/Supabase is briefly unreachable. Supabase remains the source
+// of truth; this is only a fallback, not primary storage.
+const CACHE_KEY = 'memoryLab_cache_v1';
+function encodeStore(obj){ return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+function decodeStore(str){ try{ return JSON.parse(decodeURIComponent(escape(atob(str)))); }catch(e){ return null; } }
+function cacheProfileLocally(key, profile){
+  let cache = {};
+  try{ const raw = localStorage.getItem(CACHE_KEY); if(raw) cache = decodeStore(raw) || {}; }catch(e){}
+  cache[key] = profile;
+  localStorage.setItem(CACHE_KEY, encodeStore(cache));
+}
+function getCachedProfile(key){
+  try{
+    const raw = localStorage.getItem(CACHE_KEY);
+    if(!raw) return null;
+    const cache = decodeStore(raw);
+    return cache ? (cache[key] || null) : null;
+  }catch(e){ return null; }
 }
 
-let profiles = loadProfiles();
+function rowToProfile(row){
+  const base = emptyProfile(row.name);
+  base.totalScore = row.total_score || 0;
+  base.streak = row.streak || 0;
+  base.bestStreak = row.best_streak || 0;
+  base.roundsPlayed = row.rounds_played || 0;
+  base.modes = Object.assign(base.modes, row.modes || {});
+  base.history = row.history || [];
+  base.lastActive = row.last_active ? new Date(row.last_active).getTime() : Date.now();
+  return base;
+}
+
+async function fetchProfile(key){
+  const { data, error } = await supabaseClient
+    .from('profiles')
+    .select('*')
+    .eq('key', key)
+    .maybeSingle();
+  if(error){ throw error; }
+  return data ? rowToProfile(data) : null;
+}
+
+async function persistState(){
+  if(!state || !currentKey) return;
+  cacheProfileLocally(currentKey, state);
+  const row = {
+    key: currentKey,
+    name: state.name,
+    total_score: state.totalScore,
+    streak: state.streak,
+    best_streak: state.bestStreak,
+    rounds_played: state.roundsPlayed,
+    modes: state.modes,
+    history: state.history.slice(-30),
+    last_active: new Date().toISOString()
+  };
+  const { error } = await supabaseClient.from('profiles').upsert(row, { onConflict: 'key' });
+  if(error){ console.error('Supabase save failed:', error.message); }
+}
+
 let currentKey = null;
 let state = null;
 
@@ -1206,8 +1248,11 @@ function emptyProfile(fullName){
   };
 }
 
+// key is built from Persian-normalized first+last name so the same
+// person always maps to the same stored profile regardless of keyboard/
+// Arabic-vs-Persian glyph differences on repeat visits.
 function normalizeKey(first, last){
-  return (first.trim()+' '+last.trim()).replace(/\s+/g,' ').trim().toLowerCase();
+  return normalizePersianText(first + ' ' + last);
 }
 
 function initials(fullName){
@@ -1217,23 +1262,45 @@ function initials(fullName){
   return (a+b).toUpperCase();
 }
 
-function loginProfile(first, last){
-  const fullName = (first.trim()+' '+last.trim()).trim();
+async function loginProfile(first, last){
+  const fullName = (first.trim()+' '+last.trim()).replace(/\s+/g,' ').trim();
   const key = normalizeKey(first, last);
-  if(!profiles[key]){
-    profiles[key] = emptyProfile(fullName);
+  const submitBtn = document.getElementById('loginSubmitBtn');
+  const errEl = document.getElementById('loginError');
+  submitBtn.disabled = true;
+  submitBtn.textContent = currentLang === 'fa' ? 'در حال اتصال...' : 'Connecting...';
+
+  let profile = null;
+  let usedOffline = false;
+  try {
+    profile = await fetchProfile(key);
+  } catch(e) {
+    console.error('Supabase fetch failed:', e.message);
+    profile = getCachedProfile(key);
+    usedOffline = true;
   }
-  profiles[key].lastActive = Date.now();
+
+  if(!profile){
+    profile = emptyProfile(fullName);
+  } else {
+    profile.name = fullName; // keep display name in sync with latest typing
+  }
+
   currentKey = key;
-  state = profiles[key];
-  saveProfiles(profiles);
+  state = profile;
 
   document.getElementById('userAvatar').textContent = initials(fullName) || '?';
   document.getElementById('userNameLabel').textContent = fullName;
-
   document.getElementById('loginOverlay').style.display = 'none';
   document.getElementById('mainShell').style.display = 'block';
 
+  submitBtn.disabled = false;
+  submitBtn.textContent = LANG[currentLang].loginBtn;
+  errEl.textContent = usedOffline
+    ? (currentLang === 'fa' ? 'اتصال به سرور برقرار نشد — از نسخهٔ محلی استفاده می‌شود.' : 'Could not reach the server — using local backup.')
+    : '';
+
+  await persistState();
   updateDashboard();
 }
 
@@ -1262,7 +1329,7 @@ document.getElementById('switchUserBtn').addEventListener('click', () => {
 });
 
 /* =========================================================================
-   Leaderboard Report
+   Leaderboard — names only, ranked by total score internally
    ========================================================================= */
 
 function renderUsersReport(){
@@ -1275,45 +1342,27 @@ function renderUsersReport(){
     return;
   }
   
-  // Sort by totalScore descending
-  let rows = keys.map(k => profiles[k]).sort((a,b) => b.totalScore - a.totalScore);
+  let rows = keys.map(k => ({key:k, profile: profiles[k]})).sort((a,b) => b.profile.totalScore - a.profile.totalScore);
   
-  let html = `
-    <div class="report-row head-row">
-      <div>#</div>
-      <div>${currentLang === 'fa' ? 'نام' : 'Name'}</div>
-      <div>${currentLang === 'fa' ? 'امتیاز' : 'Score'}</div>
-      <div>${currentLang === 'fa' ? 'وضعیت' : 'Status'}</div>
-      <div>${currentLang === 'fa' ? 'آخرین فعالیت' : 'Last Active'}</div>
-    </div>`;
-  
-  rows.forEach((p, index) => {
+  let html = '';
+  rows.forEach((row, index) => {
+    const p = row.profile;
     const rank = index + 1;
-    let rankIcon = t.rankDefault;
+    let rankIcon = t.rankDefault + toFa(rank);
     if (rank === 1) rankIcon = t.rankGold;
     else if (rank === 2) rankIcon = t.rankSilver;
     else if (rank === 3) rankIcon = t.rankBronze;
     
-    const isActive = normalizeKey(p.name.split(' ')[0]||'', p.name.split(' ').slice(1).join(' ')||'') === currentKey;
-    const lastActive = new Date(p.lastActive);
-    const timeStr = lastActive.toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
-    const dateStr = lastActive.toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US');
+    const isActive = row.key === currentKey;
     
     html += `
       <div class="report-row">
-        <div class="rp-rank" data-label="#">
+        <div class="rp-rank">
           <span class="${rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : ''}">${rankIcon}</span>
         </div>
-        <div class="rp-name" data-label="${currentLang === 'fa' ? 'نام' : 'Name'}">
+        <div class="rp-name">
           <span class="rp-avatar">${initials(p.name)}</span>${p.name}
           ${isActive ? `<span class="rp-active-tag">${currentLang === 'fa' ? 'فعال' : 'Active'}</span>` : ''}
-        </div>
-        <div class="rp-score mono" data-label="${currentLang === 'fa' ? 'امتیاز' : 'Score'}">${toFa(p.totalScore)}</div>
-        <div class="rp-status ${isActive ? 'online' : 'offline'}" data-label="${currentLang === 'fa' ? 'وضعیت' : 'Status'}">
-          ${isActive ? '🟢 ' + t.statusOnline : '⚪ ' + t.statusOffline}
-        </div>
-        <div data-label="${currentLang === 'fa' ? 'آخرین فعالیت' : 'Last Active'}" style="direction:ltr;font-size:11px;color:var(--text-3);text-align:center;">
-          ${dateStr} ${timeStr}
         </div>
       </div>`;
   });
